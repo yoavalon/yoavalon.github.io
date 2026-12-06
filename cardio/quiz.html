@@ -161,12 +161,22 @@
       if (activePool.length > 0) nextQuestion();
     }
 
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
     function populateCategories() {
       const select = document.getElementById('categoryFilter');
       const currentVal = select.value;
-      const cats = [...new Set(allQuestions.map(q => q.category).filter(Boolean))];
+      const counts = {};
+      allQuestions.forEach(q => {
+        if (q.category) {
+          counts[q.category] = (counts[q.category] || 0) + 1;
+        }
+      });
+      const cats = Object.keys(counts);
       select.innerHTML = `<option value="ALL">All Categories (${allQuestions.length})</option>` +
-        cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${counts[c]})</option>`).join('');
       if ([...select.options].some(o => o.value === currentVal)) select.value = currentVal;
     }
 
